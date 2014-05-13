@@ -56,14 +56,12 @@ def print_string(string: TypeFlag(str, max_length=length_marker)) -> Netmodes.se
 ```
 
 ## Behaviour of Replicated Functions
-Invoking an RPC call on the same network target that it is defined for will call the function locally. Otherwise, the arguments of the function are packed and sent to the remote peer.
+Invoking an RPC call on the same network target that it is defined for _will call the function locally_. Otherwise, the arguments of the function are packed and sent to the remote peer.
 
-There are some criteria that govern if the latter step takes place, or whether the function is simply dropped.
+There are some criteria that govern if the latter step takes place, or _whether the function is simply dropped_:
 
-If the network object that the method is executed for is not a child of the connection network object, the call is not packaged.
-
-If the object doesn't have authority to execute the function, it will not be called.
-Additionally, there are some notes on behaviour:
-
-If an error occurs whilst executing the function, an error message is printed on the side of execution and the program continues normally.
-If the function defines return arguments, they are simply ignored.
+1. If the network object that the method is executed for is not a child of the connection network object, the call is not packaged.
+1. If the object doesn't have authority to execute the function, it will not be called.
+1. Additionally, there are some notes on behaviour:
+1. If an error occurs whilst executing the function, an error message is printed on the side of execution and the program continues normally.
+1. If the function defines return arguments, they are simply ignored.
