@@ -46,4 +46,4 @@ Define certain geometry as map geometry:
    1. output to text file
 
 ####Pawn definition
-* Behaviour definition (uses nodes, not HIVE, instead a BehaviourTree?)
+* Behaviour definition (uses nodes, not HIVE; instead leverages a BehaviourTree)
