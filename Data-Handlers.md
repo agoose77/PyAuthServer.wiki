@@ -110,3 +110,19 @@ Firstly, we can give the values to be handled a `__description__" method. This i
 def __description__(self):
     return hash((self.context, self.local, self.remote))
 ```
+
+However. some objects do not give us permission to write / define attributes. So we can use a registration function as we did for the handler
+
+First import the register function
+```python
+from network.handler_interfaces import register_description
+```
+
+Now create the method and register it
+```python
+def vector_description(vector):
+    return hash((vector.x, vector.y, vector.z))
+
+
+register_description(vector, vector_description)
+```
