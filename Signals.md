@@ -115,3 +115,16 @@ Context defines whether a Signal is a global signal or whether it concerns a spe
 
 ## Signal Listener ID
 The `SignalListener` class can be used as a means of automating the Signal subscription process within a class; inherit from `SignalListener` and call `self.register_signals()`. This sets the listener ID as the class instance.
+
+# Parenting Signal listeners
+Signal listeners can be invoked if they are chained to another listener that is targeted. Therefore, parenting is supported only for context listeners. One potential caveat is that the user may chain listeners that don't accept the target (context) argument and context could be confused. Therefore, it is best that wherever parenting is established, to explicitly accept the context argument, or perform an assertion to catch potential errors.
+
+`SpecificSignal.set_parent(self, parent)`
+`SpecificSignal.remove_parent(self, parent)`
+
+If a parent is notified that a Signal it was listening for has been invoked, any registered Children will receive this invocation notification too.
+
+If you subclass the `SignalListener `class, the provided methods `register_child` and `unregister_child` accept a `greedy` argument which will also register the child class signals to the parent, which means that it can extend the number of signals a parent will be notified for. However this is only useful for the child; the parent must define a listener itself in order for it to be notified itself.
+
+# Footnote
+Listening for Signals from Signal.listener will result in every Signal that is raised triggering the listener function. This does not occur in reverse (if you invoke signal directly).
