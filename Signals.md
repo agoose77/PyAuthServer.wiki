@@ -109,3 +109,9 @@ ExampleSignal.invoke()
 OtherSignal.invoke()
 >> Invoked Signal: <class 'OtherSignal'>!
 ```
+
+## Signal Context
+Context defines whether a Signal is a global signal or whether it concerns a specific object. Global listeners _are always invoked_, whilst contextual listeners _require the target argument to be provided, and not None_. Optionally, the Signal type (class) can be provided as an argument to the listener if it asks for it.
+
+## Signal Listener ID
+The `SignalListener` class can be used as a means of automating the Signal subscription process within a class; inherit from `SignalListener` and call `self.register_signals()`. This sets the listener ID as the class instance.
