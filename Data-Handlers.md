@@ -101,7 +101,7 @@ def int_selector(type_flag):
     return handler_from_bit_length(type_flag.data.get('max_bits', 8))
 ```
 
-### Network Description
+## Network Description
 Typically, we use `hash()` for descriptions of objects, but this is not always possible. In order to solve this, there are two different ways of implementing a description method
 
 Firstly, we can give the values to be handled a `__description__" method. This is an example description defined for the `network.enums.Roles` Enumeration
