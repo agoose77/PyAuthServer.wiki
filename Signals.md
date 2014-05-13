@@ -127,4 +127,4 @@ If a parent is notified that a Signal it was listening for has been invoked, any
 If you subclass the `SignalListener `class, the provided methods `register_child` and `unregister_child` accept a `greedy` argument which will also register the child class signals to the parent, which means that it can extend the number of signals a parent will be notified for. However this is only useful for the child; the parent must define a listener itself in order for it to be notified itself.
 
 # Footnote
-Listening for Signals from Signal.listener will result in every Signal that is raised triggering the listener function. This does not occur in reverse (if you invoke signal directly).
+Listening for Signals from Signal base class will result in every Signal that is invoked triggering the listener function. This does not occur in reverse (if you invoke signal directly).
