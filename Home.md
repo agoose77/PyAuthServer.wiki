@@ -1,1 +1,2 @@
-Welcome to the PyAuthServer wiki!
+# Introduction
+This WIKI is designed to explain the semantics of certain core concepts to both the network library and additional modules built upon it. For individual documentation for each module, there is a RTD webpage [here](http://pyauthserver.readthedocs.org/en/latest/)
