@@ -1,0 +1,10 @@
+- [ ] Separate non-BGE specific behaviour in bge_network to the game_system module
+- [ ] Assign docstrings to every method in network
+- [ ] Assign docstrings to every method in bge_network
+- [ ] Assign docstrings to every method in blender_example
+- [ ] Assign docstrings to every method in game_system
+- [ ] Enforce stricter handler-specific read/write error checking (such as off-by-one)
+- [ ] Use warnings as a gentle warning rather than hard Exceptions
+- [ ] Monitor connection latency within the connections module
+- [ ] Handle incoming packets by header using delegation rather than switching
+- [ ] Unify usage of network Exceptions throughout network module
