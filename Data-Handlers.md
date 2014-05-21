@@ -15,6 +15,14 @@ The network library defines support for serialisation and descriptions of native
 ### Sequences
 Sets and lists are variable sized and iterable constructs which can be replicated at full length across the network. Currently the elements of each object must be of the same (specified type). These are dangerous to use because of their bandwidth footprint with large structures.
 
+Sequences now feature compression. The current handlers (sets, lists) define an attribute `unique_members` which determines whether members are unique (and therefore cannot be compressed). Sets are the sole iterable handler with this value set to True.
+
+There are different "types" of compression. You can force the handler to use compression, or no compression with `network.enums.IterableCompressionType.compress[|no_compress]`. The other options is `network.enums.IterableCompressionType.auto` which will sample both the compressed and uncompressed iterable 
+and use the smallest one, which will take longer to determine (as it's somewhat double serialisation). 
+
+If compression (auto/compress) is enabled, boolean value iterables will use BitFields to further reduce the data size.
+At present most of the time is spend unpacking sequences, rather than packing them into bytes.
+
 # Handler API
 ## Requesting Handlers
 To access a handler for a data type, first we must import some machinery
@@ -45,7 +53,7 @@ We can write an integer to bytes using our handler
 ```python
 int_bytes = int_handler.pack(135)
 # Or read bytes and return an integer
-int_value = int_handler.unpack_from(int_bytes)
+int_value, bytes_occupied = int_handler.unpack_from(int_bytes)
 ```
 
 `unpack_from` will read only the necessary bytes for the handler type, so it can be used to read a length prefix which is followed by an encoded string. This is how the String handler is implemented.
@@ -69,15 +77,16 @@ class BytesHandler:
         return self.packer.pack(len(bytes_string)) + bytes_string
 
     def size(self, bytes_string):
-        length = self.packer.unpack_from(bytes_string)
-        return length + self.packer.size()
-
-    def unpack(self, bytes_string):
-        return bytes_string[self.packer.size():]
+        length, length_size = self.packer.unpack_from(bytes_string)
+        return length + length_size
 
     def unpack_from(self, bytes_string):
-        length = self.size(bytes_string)
-        return self.unpack(bytes_string[:length])
+        length, length_size = self.packer.unpack_from(bytes_string)
+
+        end_index = length + length_size
+        value = bytes_string[length_size: end_index]
+
+        return value, end_index
 
 register_handler(bytes, BytesHandler, is_condition=True)
 ```
@@ -86,7 +95,7 @@ For mutable values, `unpack_merge` is defined as
 ```python
 def unpack_merge(cls, value, bytes_string):
     # Do something with value
-    return None
+    return bytes_occupied
 ```
 
 We register the handler using `register_handler`, which accepts the value type it is requested for, the Handler class that is used for that value type, and an optional `is_condition` argument which indicates that the handler argument is callable and accepts the TypeFlag (or subclass, e.g Attribute) instance used to request it. 
