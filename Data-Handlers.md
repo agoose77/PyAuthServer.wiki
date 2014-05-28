@@ -56,7 +56,7 @@ int_bytes = int_handler.pack(135)
 int_value, bytes_occupied = int_handler.unpack_from(int_bytes)
 ```
 
-`unpack_from` will read only the necessary bytes for the handler type, so it can be used to read a length prefix which is followed by an encoded string. This is how the String handler is implemented.
+`unpack_from` will read only the necessary bytes for the handler type, so it can be used to read a length prefix which is followed by an encoded string. This is how the String handler is implemented. The optional offset argument can be used to offset the starting position from which to read data from the bytes object.
 
 ## Registering Handlers
 To register a handler, we will need a provided function
@@ -80,11 +80,10 @@ class BytesHandler:
         length, length_size = self.packer.unpack_from(bytes_string)
         return length + length_size
 
-    def unpack_from(self, bytes_string):
-        length, length_size = self.packer.unpack_from(bytes_string)
-
+    def unpack_from(self, bytes_string, offset=0):
+        length, length_size = self.packer.unpack_from(bytes_string, offset)
         end_index = length + length_size
-        value = bytes_string[length_size: end_index]
+        value = bytes_string[length_size + offset: end_index + offset]
 
         return value, end_index
 
@@ -93,7 +92,7 @@ register_handler(bytes, BytesHandler, is_condition=True)
 
 For mutable values, `unpack_merge` is defined as 
 ```python
-def unpack_merge(cls, value, bytes_string):
+def unpack_merge(cls, value, bytes_string, offset=0):
     # Do something with value
     return bytes_occupied
 ```
