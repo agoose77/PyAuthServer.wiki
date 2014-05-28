@@ -61,7 +61,6 @@ Invoking an RPC call on the same network target that it is defined for _will cal
 There are some criteria that govern if the latter step takes place, or _whether the function is simply dropped_:
 
 1. If the network object that the method is executed for is not a child of the connection network object, the call is not packaged.
-1. If the object doesn't have authority to execute the function, it will not be called.
-1. Additionally, there are some notes on behaviour:
-1. If an error occurs whilst executing the function, an error message is printed on the side of execution and the program continues normally.
+1. If the recipient doesn't have authority to execute the function, it will not be unpacked.
+1. If an error occurs whilst executing the function, an error message is logged on the side of execution and the program continues normally.
 1. If the function defines return arguments, they are simply ignored.
