@@ -47,9 +47,9 @@ Sometimes, you may wish to inherit the Replicated Function, but change a paramet
 
 This will look for an attribute named message_length in every class which has this function definition (including the implementing class).
 ```python
-from network.descriptors import MarkAttribute
+from network.descriptors import FromClass
 
-length_marker = MarkAttribute("message_length")
+length_marker = FromClass("message_length")
 
 def print_string(string: TypeFlag(str, max_length=length_marker)) -> Netmodes.server:
     print(string)
