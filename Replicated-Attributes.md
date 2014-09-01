@@ -88,7 +88,7 @@ class NetworkObject(Replicable):
             yield "name"
 ```
 
-And then we define our own function which is called when an Attribute is changed (and provides notify=True in the initialier)
+And then we define our own function which is called when a notifier Attribute is changed.
 
 ```python
 class NetworkObject(Replicable):
