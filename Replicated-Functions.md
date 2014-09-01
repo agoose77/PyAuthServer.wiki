@@ -51,8 +51,12 @@ from network.descriptors import FromClass
 
 length_marker = FromClass("message_length")
 
-def print_string(string: TypeFlag(str, max_length=length_marker)) -> Netmodes.server:
-    print(string)
+class RPCObj(Replicable):
+
+    message_length = 2048
+
+    def print_string(string: TypeFlag(str, max_length=length_marker)) -> Netmodes.server:
+        print(string)
 ```
 
 ## Behaviour of Replicated Functions
