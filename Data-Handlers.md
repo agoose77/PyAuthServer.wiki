@@ -18,7 +18,7 @@ Sets and lists are variable sized and iterable constructs which can be replicate
 Sequences now feature compression. The current handlers (sets, lists) define an attribute `unique_members` which determines whether members are unique (and therefore cannot be compressed). Sets are the sole iterable handler with this value set to True.
 
 There are different "types" of compression. You can force the handler to use compression, or no compression with `network.enums.IterableCompressionType.compress[|no_compress]`. The other options is `network.enums.IterableCompressionType.auto` which will sample both the compressed and uncompressed iterable 
-and use the smallest one, which will take longer to determine (as it's somewhat double serialisation), and default for serialisation. 
+and use the smallest one, which will take longer to determine (as it's somewhat double serialisation), and exists as the default for serialisation. 
 
 If compression (auto/compress) is enabled, boolean value iterables will use BitFields to further reduce the data size.
 At present most of the time is spend unpacking sequences, rather than packing them into bytes.
