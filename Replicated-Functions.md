@@ -43,7 +43,7 @@ def print_string(string: TypeFlag(str, max_length=2048)) -> Netmodes.server:
     print(string)
 ```
 
-Sometimes, you may wish to inherit the Replicated Function, but change a parameter in the type information for an argument. We use the MarkAttribute decorator (belongs in the same module as the descriptors). 
+Sometimes, you may wish to inherit the Replicated Function, but change a parameter in the type information for an argument. We use the FromClass decorator (belongs in the same module as the descriptors). 
 
 This will look for an attribute named message_length in every class which has this function definition (including the implementing class).
 ```python
