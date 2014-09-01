@@ -1,4 +1,4 @@
-- [ ] Separate non-BGE specific behaviour in bge_network to the game_system module
+- [x] Separate non-BGE specific behaviour in bge_network to the game_system module
 - [ ] Assign docstrings to every method in network
 - [ ] Assign docstrings to every method in bge_network
 - [ ] Assign docstrings to every method in blender_example
