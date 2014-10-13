@@ -104,14 +104,13 @@ class BytesHandler:
     def unpack_multiple(self, bytes_string, count, offset=0):
         lengths, lengths_offset = self.packer.unpack_multiple(bytes_string, count, offset)
         _offset = offset
-	offset += lengths_offset
+        offset += lengths_offset
+        data = []
+        for length in lengths:
+            data.append(bytes_string[offset: offset + length])
+            offset += length
 
-	data = []
-	for length in lengths:
-		data.append(bytes_string[offset: offset+length])
-		offset += length
-
-	return data, offset - _offset
+        return data, offset - _offset
 
 register_handler(bytes, BytesHandler, is_condition=True)
 ```
