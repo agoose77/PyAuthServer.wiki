@@ -86,6 +86,10 @@ class BytesHandler:
     def pack(self, bytes_string):
         return self.packer.pack(len(bytes_string)) + bytes_string
 
+    def pack_multiple(self, bytes_strings, count):
+        lengths = [len(x) for x in bytes_strings]
+        return self.packer.pack_multiple(lengths) + b''.join(bytes_strings)
+
     def size(self, bytes_string):
         length, length_size = self.packer.unpack_from(bytes_string)
         return length + length_size
@@ -96,6 +100,18 @@ class BytesHandler:
         value = bytes_string[length_size + offset: end_index + offset]
 
         return value, end_index
+
+    def unpack_multiple(self, bytes_string, count, offset=0):
+        lengths, lengths_offset = self.packer.unpack_multiple(bytes_string, count, offset)
+        _offset = offset
+	offset += lengths_offset
+
+	data = []
+	for length in lengths:
+		data.append(bytes_string[offset: offset+length])
+		offset += length
+
+	return data, offset - _offset
 
 register_handler(bytes, BytesHandler, is_condition=True)
 ```
