@@ -1,7 +1,9 @@
 #Network
 ##Replication
 [[Overview|Replication]]
+
 [[Attributes|Replicated-Attributes]]
+
 [[Functions|Replicated-Functions]]
 
 ##Serialisation
