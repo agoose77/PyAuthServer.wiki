@@ -8,7 +8,7 @@
 [[Data handlers|Data-Handlers]]
 
 ##Tools
-[[|Signals]]
+[[Signalling|Signals]]
 
 #Game Framework
 ##Bindings
