@@ -6,6 +6,8 @@
 
 [[Functions|Replicated-Functions]]
 
+[[Gotchas|Gotchas]]
+
 ##Serialisation
 [[Data handlers|Data-Handlers]]
 
