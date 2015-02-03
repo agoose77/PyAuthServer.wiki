@@ -29,7 +29,7 @@ Let's listen for our signal. We'll first require it to be invoked for our class 
 ```python
 class ExampleListener(SignalListener):
     
-    @ExampleListener.global_listener
+    @ExampleListener.on_global
     def listener(self):
         print("Invoked Signal!")
 ```
@@ -66,7 +66,7 @@ However, sometimes we might want to listen for Signals _only if they target our 
 ```python
 class ExampleListener(SignalListener):
     
-    @ExampleListener.listener
+    @ExampleListener.on_context
     def listener(self):
         print("Invoked Signal!")
 ```
@@ -90,8 +90,8 @@ class OtherSignal(Signal):
 
 class ExampleListener(SignalListener):
     
-    @OtherExample.global_listener
-    @ExampleListener.global_listener
+    @OtherExample.on_global
+    @ExampleListener.on_global
     def listener(self, signal):
         print("Invoked Signal: {}!.format(signal)")
 
