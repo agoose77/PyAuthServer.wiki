@@ -40,7 +40,7 @@ Now let's ask our class to register its events, and then update the Signal Graph
 ```python
 class ExampleListener(SignalListener):
     
-    @ExampleListener.global_listener
+    @ExampleListener.on_global
     def listener(self):
         print("Invoked Signal!")
 
