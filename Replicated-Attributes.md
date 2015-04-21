@@ -46,7 +46,7 @@ def conditions(self, is_owner, is_complaint, is_initial):
     yield "name"
 ```
 
-This will check if the value of name has changed every network tick. This may be expensive if the value type is expensive to produce a network description of. In addition, if the value changes infrequently, it is less expensive to tell the system when it has changed, rather than ask it every network tick. To do this, we ask the `Attribute` to "complain" when modified.
+This will check if the value of name has changed every network tick. This may be expensive if the value type is expensive to produce a network description of. If the value changes infrequently, it is _less expensive_ to tell the system when it has changed, rather than ask it every network tick. To do this, we ask the `Attribute` to "complain" when modified.
 
 ```python
 class NetworkObject(Replicable):
