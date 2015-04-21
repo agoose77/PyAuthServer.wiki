@@ -59,7 +59,7 @@ class NetworkObject(Replicable):
         yield "name"
 ```
 
-And now we make use of the complaint system. This essentially calculates the network description whenever the value is modified. This is useful, but is not suited to mutable values (such as `network.enums.roles`). Complaints are course grained, meaning that if any `Attribute` is changed, it will set the is_complaint flag to True (assuming it belongs to the complaining attributes set).
+And now we make use of the complaint system. This essentially calculates the network description whenever the value is modified. This is useful, but is not suited to mutable values (such as `network.enums.roles`). Complaints are course grained, meaning that if any `Attribute` is changed, it will set the `is_complaint` flag to True (assuming it belongs to the complaining attributes set).
 
 ```python
 class NetworkObject(Replicable):
@@ -73,7 +73,7 @@ class NetworkObject(Replicable):
             yield "name"
 ```
 
-Sometimes, it might be useful to be notified when an `Attribute` was changed over the network. To do this, we ask the `Attribute` to notify the class when modified by the network. This notification occurs once all attributes have been set (for all network objects).
+Sometimes, it might be useful to be notified when an `Attribute` was changed over the network. To do this, we ask the `Attribute` to notify the class when modified by the network. This notification occurs once all attributes have been set (for all network objects). To enable notification, we set the `notify` flag to True.
 
 ```python
 class NetworkObject(Replicable):
@@ -109,6 +109,6 @@ class NetworkObject(Replicable):
 ```
 
 The three arguments infer context for replication.
-* is_owner indicates whether the target for this replication is the "owner" over this object.
-* is_complaint as aforementioned indicates if tagged variables are pending replication to this client.
-* is_initial indicates whether this client has been replicated to before
+* `is_owner` indicates whether the target for this replication is the "owner" over this object.
+* `is_complaint` as aforementioned indicates if tagged variables are pending replication to this client.
+* `is_initial` indicates whether this client has been replicated to before
