@@ -43,13 +43,13 @@ def print_string(string: TypeFlag(str, max_length=2048)) -> Netmodes.server:
     print(string)
 ```
 
-Sometimes, you may wish to inherit the Replicated Function, but change a parameter in the type information for an argument. We use the FromClass decorator (belongs in the same module as the descriptors). 
+Sometimes, you may wish to inherit the Replicated Function, but change a parameter in the type information for an argument. We can use a `Pointer` instance to bind RPC parameters to the class for each class that inherits the RPC call.
 
 This will look for an attribute named message_length in every class which has this function definition (including the implementing class).
 ```python
-from network.descriptors import FromClass
+from network.rpc import Pointer
 
-length_marker = FromClass("message_length")
+length_marker = Pointer("message_length")
 
 class RPCObj(Replicable):
 
@@ -58,6 +58,7 @@ class RPCObj(Replicable):
     def print_string(string: TypeFlag(str, max_length=length_marker)) -> Netmodes.server:
         print(string)
 ```
+This behaviour is supported recursively, provided the pointer is defined inside a `TypeFlag` (which may be nested)
 
 ## Behaviour of Replicated Functions
 Invoking an RPC call on the same network target that it is defined for _will call the function locally_. Otherwise, the arguments of the function are packed and sent to the remote peer.
