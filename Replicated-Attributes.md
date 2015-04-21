@@ -1,5 +1,5 @@
 # Introduction
-Replicated attributes offer fast, simple server to client transfer of data. Attributes can be marked to trigger a callback when modified. A conditions generator determines when attributes should be replicated to the remote peer. An optional hash comparison can be performed on a set of variables that have complex conditions; meaning that expensive checks can be cut out.
+Replicated attributes offer fast, simple server to client data transfer. Attributes can be marked to trigger a callback when modified. A conditions generator determines when attributes should be replicated to the remote peer. An optional hash comparison can be performed on a set of variables that have complex conditions; meaning that expensive checks can be cut out.
 
 ## Replicated Attribute Definition
 
@@ -12,7 +12,6 @@ from network.replicable import Replicable
 Now let's create a network class
 ```python
 class NetworkObject(Replicable):
-    
     pass
 ```
 
@@ -47,7 +46,7 @@ def conditions(self, is_owner, is_complaint, is_initial):
     yield "name"
 ```
 
-This will check if the value of name has changed every network tick. This may be expensive if the value type is expensive to produce a network description of. In addition, if the value changes infrequently, it is less expensive to tell the system when it has changed, rather than ask it every network tick. To do this, we ask the Attribute to "complain" when modified.
+This will check if the value of name has changed every network tick. This may be expensive if the value type is expensive to produce a network description of. In addition, if the value changes infrequently, it is less expensive to tell the system when it has changed, rather than ask it every network tick. To do this, we ask the `Attribute` to "complain" when modified.
 
 ```python
 class NetworkObject(Replicable):
@@ -60,7 +59,7 @@ class NetworkObject(Replicable):
         yield "name"
 ```
 
-And now we make use of the complaint system. This essentially calculates the network description whenever the value is modified. This is useful, but is not suited to mutable values (such as `network.enums.roles`). Complaints are course grained, meaning that if any Attribute is changed, it will set the is_complaint flag to True (assuming it belongs to the complaining attributes set).
+And now we make use of the complaint system. This essentially calculates the network description whenever the value is modified. This is useful, but is not suited to mutable values (such as `network.enums.roles`). Complaints are course grained, meaning that if any `Attribute` is changed, it will set the is_complaint flag to True (assuming it belongs to the complaining attributes set).
 
 ```python
 class NetworkObject(Replicable):
@@ -74,7 +73,7 @@ class NetworkObject(Replicable):
             yield "name"
 ```
 
-Sometimes, it might be useful to be notified when an Attribute was changed over the network. To do this, we ask the Attribute to notify the class when modified by the network. This notification occurs once all attributes have been set (for all network objects).
+Sometimes, it might be useful to be notified when an `Attribute` was changed over the network. To do this, we ask the `Attribute` to notify the class when modified by the network. This notification occurs once all attributes have been set (for all network objects).
 
 ```python
 class NetworkObject(Replicable):
@@ -88,7 +87,7 @@ class NetworkObject(Replicable):
             yield "name"
 ```
 
-And then we define our own function which is called when a notifier Attribute is changed.
+And then we define our own function which is called when a notifier `Attribute` is changed.
 
 ```python
 class NetworkObject(Replicable):
