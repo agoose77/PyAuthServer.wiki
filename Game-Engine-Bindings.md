@@ -13,3 +13,6 @@ Why do this in-place, and not make use of an `ActorFactory`? Simply, using such 
 This allows the BGE to load objects in the required manner which may not be the same for other engines. To support the fact that certain engines might require additional data to load the same components, a definition file for the `Actor` is utilised with sections devoted to each engine. The component loader for the environment is provided with the appropriate section.
 
 The largest aspect to the BGE bindings is the gameloop, which features a lot of repeated code for profiling, due to a slightly verbose API, but also ties in most of the game together. It is not practical, nor ideal to produce a closed gameloop at this stage, since many users may wish to extend rather than embed, and as such, there can be no base class for such a feature. 
+
+# Panda3D
+Panda3D has basic bindings to support `transform` and `physics`, input events and the Bullet physics system. Further bindings will be developed, but require additional bi-lateral support for engine features wherever possible
