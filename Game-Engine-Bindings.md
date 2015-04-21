@@ -12,6 +12,4 @@ Why do this in-place, and not make use of an ActorFactory? Simply, using such a 
 
 This allows the BGE to load objects in the required manner which may not be the same for other engines. To support the fact that certain engines might require additional data to load the same components, a definition file for the Actor is utilised with sections devoted to each engine. The component loader for the environment is provided with the appropriate section.
 
-Some specific systems, like the InputManager and MouseManger, are currently implemented as Singletons, with a generic interface to provide engine events. This might be changed in future to avoid global namespace where avoidable.
-
-The largest aspect to the BGE bindings is the gameloop, which features a lot of repeated code for profiling, due to a slightly verbose API, but also ties in most of the game together. It is not practical, nor ideal to produce a closed gameloop at this stage, since many users may wish to extend rather than embed, and as such, there can be no base class for such a feature. In the future, a reference implementation in psuedo code, or for pure-python may be written.
+The largest aspect to the BGE bindings is the gameloop, which features a lot of repeated code for profiling, due to a slightly verbose API, but also ties in most of the game together. It is not practical, nor ideal to produce a closed gameloop at this stage, since many users may wish to extend rather than embed, and as such, there can be no base class for such a feature. 
