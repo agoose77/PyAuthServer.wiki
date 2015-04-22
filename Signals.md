@@ -92,8 +92,8 @@ class ExampleListener(SignalListener):
     
     @OtherExample.on_global
     @ExampleListener.on_global
-    def listener(self, signal):
-        print("Invoked Signal: {}!.format(signal)")
+    def listener(self, signal_cls):
+        print("Invoked Signal: {}!.format(signal_cls)")
 
 listener = ExampleListener()
 listener.register_signals()
