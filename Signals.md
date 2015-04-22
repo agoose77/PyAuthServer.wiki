@@ -30,7 +30,7 @@ Let's listen for our signal. We'll first require it to be invoked for our class 
 class ExampleListener(SignalListener):
     
     @ExampleListener.on_global
-    def listener(self):
+    def on_invoked(self):
         print("Invoked Signal!")
 ```
 
@@ -41,7 +41,7 @@ Now let's ask our class to register its events, and then update the Signal Graph
 class ExampleListener(SignalListener):
     
     @ExampleListener.on_global
-    def listener(self):
+    def on_invoked(self):
         print("Invoked Signal!")
 
 listener = ExampleListener()
@@ -67,7 +67,7 @@ However, sometimes we might want to listen for Signals _only if they target our 
 class ExampleListener(SignalListener):
     
     @ExampleListener.on_context
-    def listener(self):
+    def on_invoked(self):
         print("Invoked Signal!")
 ```
 
@@ -92,7 +92,7 @@ class ExampleListener(SignalListener):
     
     @OtherExample.on_global
     @ExampleListener.on_global
-    def listener(self, signal_cls):
+    def on_invoked(self, signal_cls):
         print("Invoked Signal: {}!.format(signal_cls)")
 
 listener = ExampleListener()
