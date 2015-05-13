@@ -14,7 +14,6 @@ WorldInfo.netmode = Netmodes.client
 ```
 
 #Use with `game_system`
-
 If you want to make use of a `XXX_game_system` library, why not import a blocking game loop?
 ```python
 from panda_game_system.game_loop import Client, Server
@@ -24,6 +23,14 @@ if WorldInfo.netmode == Netmodes.server:
 else:
     loop = Client()
 
-# Block
+# Blocking gameloop
 loop.delegate()
 ```
+
+This will setup a number of systems required to run the game. It will also take care of the Panda ShowBase system, if using Panda3D.
+
+#Connection to a Server
+Connecting to a remote server (for a client) can be done in a number of ways, all ultimately calling the classmethod `Connection.create_connection`, which returns a Connection instance:
+* The `Network` class instance (provided by default in the game loop instance in `GameLoop.network_system`) has a `connect_to` method, which accepts the ip address and port of the remote peer.
+* The `Client` game loop instance provides a method `new_connection` which also accepts the ip address and port of the remote peer.
+* The `Signal` instance `ConnectToSignal`, defined in `game_system.signals`, can be invoked for a client, which ultimately calls `Client.new_connection`.
