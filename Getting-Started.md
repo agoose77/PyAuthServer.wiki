@@ -13,6 +13,16 @@ WorldInfo.netmode = Netmodes.server
 WorldInfo.netmode = Netmodes.client
 ```
 
-=Use with `game_system`=
-Now, importing a blocking game loop might be useful
+=Use with game_system=
+If you want to make use of a `XXX_game_system` library, why not import a blocking game loop?
+```python
+from panda_game_system.game_loop import Client, Server
 
+if WorldInfo.netmode == Netmodes.server:
+    loop = Server()
+else:
+    loop = Client()
+
+# Block
+loop.delegate()
+```
