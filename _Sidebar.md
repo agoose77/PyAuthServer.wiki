@@ -1,5 +1,5 @@
 #Network
-[Getting Started|Getting-Started]
+[[Getting Started|Getting-Started]]
 
 ##Replication
 [[Overview|Replication]]
