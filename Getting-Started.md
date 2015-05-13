@@ -13,6 +13,6 @@ WorldInfo.netmode = Netmodes.server
 WorldInfo.netmode = Netmodes.client
 ```
 
-= Use with `game_system` =
+=Use with `game_system`=
 Now, importing a blocking game loop might be useful
 
