@@ -68,20 +68,36 @@ int_value, bytes_occupied = int_handler.unpack_from(int_bytes)
 
 `unpack_from` will read only the necessary bytes for the handler type, so it can be used to read a length prefix which is followed by an encoded string. This is how the String handler is implemented. The optional offset argument can be used to offset the starting position from which to read data from the bytes object.
 
+Additionally, handlers can be given specific loggers (if they support logging), as is done in the `FlagSerialiser` class. 
+
+```python
+eight_bit_int_flag = TypeFlag(int)
+some_logger = getLogger("SomeLogger")
+
+# This won't be useful, as the handler doesn't support logging
+int_handler = get_handler(eight_bit_int_flag, logger=some_logger)
+```
+
+
 ## Registering Handlers
 To register a handler, we will need a provided function
 ```python
 from network.handler_interfaces import register_handler
 ```
 
-Let's look at the Bytes handler. It is defined in the serialiser module, and uses composition to pack individual values. Handlers may be specific to individual requests, which we leverage in this case to determine the maximum length of the byte string
+Let's look at a pseudocode Bytes handler. As most handlers, it uses composition to pack individual values. Handlers may be specific to individual requests, which we leverage in this case to determine the maximum length of the byte string
 
 ```python
-class BytesHandler:
+from network.handlers import IHandler
 
-    def __init__(self, type_flag):
+
+class BytesHandler(IHandler):
+
+    def __init__(self, type_flag, logger):
+        super().__init__(type_flag, logger)
+
         header_max_value = type_flag.data.get("max_length", 255)
-        self.packer = handler_from_int(header_max_value)
+        self.packer = _handler_from_int(header_max_value)
 
     def pack(self, bytes_string):
         return self.packer.pack(len(bytes_string)) + bytes_string
@@ -112,7 +128,7 @@ class BytesHandler:
 
         return data, offset - _offset
 
-register_handler(bytes, BytesHandler, is_condition=True)
+register_handler(bytes, BytesHandler)
 ```
 
 For mutable values, `unpack_merge` is defined as 
@@ -122,16 +138,22 @@ def unpack_merge(cls, value, bytes_string, offset=0):
     return bytes_occupied
 ```
 
-We register the handler using `register_handler`, which accepts the value type it is requested for, the Handler class that is used for that value type, and an optional `is_condition` argument which indicates that the handler argument is callable and accepts the TypeFlag (or subclass, e.g Attribute) instance used to request it. 
+We register the handler using `register_handler`, which accepts the value type it should be retrieved for and a Handler callback that will be called by `get_handler` to return the appropriate handler for a specific request.
 
-For integers we use a selector, rather than a class, for our condition, and return an individual handler. Calling a class object returns an instance of the handler class, and calling the below selector will return an individual handler instance.
+The handler may be any callable object, and accept two arguments; the TypeFlag instance used to request the handler (or subclass (e.g Attribute)), and a logger object. This allows for more verbose error messages in the event that deserialisation / serialisation fails internally.
+
+For integers we use a selector, rather than the base class of a handler object. For performance and convenience reasons, we would prefer to return primitive serializers as singletons, so we return the class instead of instantiating it.
 
 ```python
-def int_selector(type_flag):
-    if "max_value" in type_flag.data:
-        return handler_from_int(type_flag.data["max_value"])
+def _int_handler(flag, logger):
+    """Return the correct int handler using meta information from a given type_flag"""
+    if "max_value" in flag.data:
+        new_cls = _handler_from_int(flag.data["max_value"])
 
-    return handler_from_bit_length(type_flag.data.get('max_bits', 8))
+    else:
+        new_cls = _handler_from_bit_length(flag.data.get('max_bits', 8))
+
+    return new_cls
 ```
 
 ## Data Description
