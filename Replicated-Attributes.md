@@ -56,8 +56,7 @@ class NetworkObject(Replicable):
     def can_replicate(self, is_owner, is_initial):
         yield from super().conditions(is_owner, is_initial)
         
-        if is_complaint:
-            yield "name"
+        yield "name"
 ```
 
 And then we define our own function which is called when a notifier `Serialisable` is changed.
@@ -70,8 +69,7 @@ class NetworkObject(Replicable):
     def can_replicate(self, is_owner, is_initial):
         yield from super().conditions(is_owner, is_initial)
         
-        if is_complaint:
-            yield "name"
+        yield "name"
 
     def on_replicated(self, name):
         if name == "name":
