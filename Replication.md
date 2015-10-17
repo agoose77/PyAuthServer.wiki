@@ -12,7 +12,7 @@ Function Replication is designed for events which occur during the game. They ar
 # Details
 1. Every network tick, the RPC calls and Attributes are replicated.
 1. Between network ticks, only RPC calls are replicated
-1. RPC calls are replicated first and will not influence the predicted bandwidth available for Attribute replication. This means that a packet collection may be over-sized, and the next time the system compensates for dropped packets this margin will be taken into consideration.
+1. RPC calls are replicated first and will not influence the predicted bandwidth available for attribute replication. This means that a packet collection may be over-sized, and the next time the system compensates for dropped packets this margin will be taken into consideration.
 1. Attribute replication is governed by `replication_priority` to determine the packet fill order (which determines if the update is included when we run out of bandwidth).
 1. Attribute replication will increment the `replication_priority` when an object hasn't replicated for a while, proportionally to its `replication_update_period`
 1. Replicables will be omitted from replication if they've not exceeded the interval defined by `replication_update_period`

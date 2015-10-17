@@ -34,6 +34,3 @@ Connecting to a remote server (for a client) can be done in a number of ways, al
 * The `Network` class instance (provided by default in the game loop instance in `GameLoop.network_system`) has a `connect_to` method, which accepts the ip address and port of the remote peer.
 * The `Client` game loop instance provides a method `new_connection` which also accepts the ip address and port of the remote peer.
 * The `Signal` instance `ConnectToSignal`, defined in `game_system.signals`, can be invoked for a client, which ultimately calls `Client.new_connection`.
-
-#Graph stuff
-In the network system, is defined a unique-instance management system, which is used by both `Connection` and `Replicable` classes. These systems use "graphs" to defer modifying the tracked list of instances until a safe time. This is called quite frequently in the network system to ensure that we can replicate objects in the same tick that they were created, meaning often a call to `Replicable.update_graph` is made. The Signal system uses a separate graph system; as instances need not be tracked, with the same method to update the registered subscribers.
