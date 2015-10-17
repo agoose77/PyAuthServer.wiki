@@ -79,6 +79,6 @@ class NetworkObject(Replicable):
             super().on_notify(name)
 ```
 
-The three arguments infer context for replication.
+The two arguments infer context for replication.
 * `is_owner` indicates whether the target for this replication is the "owner" over this object.
 * `is_initial` indicates whether this client has been replicated to before
