@@ -16,8 +16,8 @@
 ##Serialisation
 [[Data handlers|Data-Handlers]]
 
-##Tools
-[[Signalling|Signals]]
+##Communication
+[[Messaging|Messages]]
 
 #Game Framework
 ##Bindings
