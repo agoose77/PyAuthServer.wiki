@@ -10,8 +10,6 @@ class Example(Replicable):
     attribute = Serialisable (0) #or Serialisable (type_of=int)
 
     def __init__(self, scene, unique_id, is_static=False):
-        super().__init__()
-
         # TypeError raised here
         self.attribute = 1.0 
 ```
