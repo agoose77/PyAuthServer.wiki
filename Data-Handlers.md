@@ -25,45 +25,49 @@ At present most of the time is spend unpacking sequences, rather than packing th
 
 To (unwisely) nest sequences, define a nesting type flag:
 ```python
-def nested_list(type_flag=TypeFlag(int)):
-    return TypeFlag(list, element_type=type_flag)
+def nested_list(type_info=TypeInfo(int)):
+    return TypeInfo(list, item_info=type_info)
 
 flag = nested_list(nested_list())
 # Used for packing [[1,2,3], [4,5,6]]
-handler = get_handler(flag)
+serialiser = get_serialiser(flag)
 ```
 
 # Handler API
 ## Requesting Handlers
 To access a handler for a data type, first we must import some machinery
 ```python
-from network.handler_interfaces import get_handler
-from network.descriptors import TypeFlag
+from network.type_serialisers import get_serialiser, get_serialiser_for, TypeInfo
 ```
 
-The TypeFlag object represents a value which has certain attributes, hence should not be shared between handler requests, save for identical data variables (such as two 8 bit Integers)
+The TypeInfoobject represents a value which has certain attributes, hence should not be shared between handler requests, save for identical data variables (such as two 8 bit Integers)
 ```python
-eight_bit_int_flag = TypeFlag(int)
-thirty_two_bit_int_flag = TypeFlag(int, max_bits=32)
+eight_bit_int_info = TypeInfo(int)
+thirty_two_bit_int_info = TypeInfo(int, max_bits=32)
 # Or using another argument integers leverage
-thirty_two_bit_int_flag = TypeFlag(int, max_value=(2**32-1))
+thirty_two_bit_int_info = TypeInfo(int, max_value=(2**32-1))
 ```
 
 Now we ask for a handler for this type
 ```python
-eight_bit_int_flag = TypeFlag(int)
+eight_bit_int_info = TypeInfo(int)
 
-int_handler = get_handler(eight_bit_int_flag)
+int_serialiser = get_serialiser(eight_bit_int_info)
 ```
 
-Handlers have a number of methods for interfacing with Bytes, such as pack, unpack_from, unpack_merge and size. Mutable types may have defined unpack_merge in their handler, whilst this is not useful for immutable values.
+We can also directly ask for the handler without passing a TypeInfo object (which is created by the system):
+```python
+int_serialiser = get_serialiser_for(int)
+```
+
+Handlers have a number of methods for interfacing with Bytes, such as pack, unpack_from, unpack_merge and size. Mutable types may have defined supports_mutable_unpacking in their handler, whilst this is not useful for immutable values.
 
 We can write an integer to bytes using our handler
 
 ```python
-int_bytes = int_handler.pack(135)
+int_bytes = int_serialiser .pack(135)
 # Or read bytes and return an integer
-int_value, bytes_occupied = int_handler.unpack_from(int_bytes)
+int_value, bytes_read = int_serialiser .unpack_from(int_bytes)
 ```
 
 `unpack_from` will read only the necessary bytes for the handler type, so it can be used to read a length prefix which is followed by an encoded string. This is how the String handler is implemented. The optional offset argument can be used to offset the starting position from which to read data from the bytes object.
@@ -71,11 +75,11 @@ int_value, bytes_occupied = int_handler.unpack_from(int_bytes)
 Additionally, handlers can be given specific loggers (if they support logging), as is done in the `FlagSerialiser` class. 
 
 ```python
-eight_bit_int_flag = TypeFlag(int)
+eight_bit_int_info = TypeInfo(int)
 some_logger = getLogger("SomeLogger")
 
 # This won't be useful, as the handler doesn't support logging
-int_handler = get_handler(eight_bit_int_flag, logger=some_logger)
+int_handler = get_serialiser(eight_bit_int_info , logger=some_logger)
 ```
 
 
@@ -88,14 +92,12 @@ from network.handler_interfaces import register_handler
 Let's look at a pseudocode Bytes handler. As most handlers, it uses composition to pack individual values. Handlers may be specific to individual requests, which we leverage in this case to determine the maximum length of the byte string
 
 ```python
-from network.handlers import IHandler
+from network.type_serialisers import TypeSerialiserAbstract
 
 
-class BytesHandler(IHandler):
+class BytesSerialiser(TypeSerialiserAbstract):
 
     def __init__(self, type_flag, logger):
-        super().__init__(type_flag, logger)
-
         header_max_value = type_flag.data.get("max_length", 255)
         self.packer = _handler_from_int(header_max_value)
 
@@ -128,7 +130,7 @@ class BytesHandler(IHandler):
 
         return data, offset - _offset
 
-register_handler(bytes, BytesHandler)
+register_serialiser(bytes, BytesSerialiser)
 ```
 
 For mutable values, `unpack_merge` is defined as 
@@ -138,11 +140,11 @@ def unpack_merge(cls, value, bytes_string, offset=0):
     return bytes_occupied
 ```
 
-We register the handler using `register_handler`, which accepts the value type it should be retrieved for and a Handler callback that will be called by `get_handler` to return the appropriate handler for a specific request.
+We register the serialiser using `register_serialiser`, which accepts the value type it should be retrieved for and a callable object that will be called by `get_serialiser` to return the appropriate handler for a specific request.
 
-The handler may be any callable object, and accept two arguments; the TypeFlag instance used to request the handler (or subclass (e.g Attribute)), and a logger object. This allows for more verbose error messages in the event that deserialisation / serialisation fails internally.
+The serialiser may be any callable object, and accept two arguments; the TypeFlag instance used to request the serialiser (or subclass (e.g Attribute)), and a logger object. This allows for more verbose error messages in the event that deserialisation / serialisation fails internally.
 
-For integers we use a selector, rather than the base class of a handler object. For performance and convenience reasons, we would prefer to return primitive serializers as singletons, so we return the class instead of instantiating it.
+For integers we use a selector, rather than the base class of a serialiser object. For performance and convenience reasons, we would prefer to return primitive serializers as singletons, so we return the class instead of instantiating it.
 
 ```python
 def _int_handler(flag, logger):
@@ -157,27 +159,22 @@ def _int_handler(flag, logger):
 ```
 
 ## Data Description
-Typically, we use `hash()` for descriptions of objects, but this is not always possible. In order to solve this, there are two different ways of implementing a description method
+Typically, we use `hash()` for descriptions of objects, but this is not always possible. To solve this, we can use a registration function as we did for the handler
 
-Firstly, we can give the values to be handled a `__description__" method. This is an example description defined for the `network.enums.Roles` Enumeration
-
+First import the register function and base class
 ```python
-def __description__(self):
-    return hash((self.context, self.local, self.remote))
-```
-
-However. some objects do not give us permission to write / define attributes. So we can use a registration function as we did for the handler
-
-First import the register function
-```python
-from network.handler_interfaces import register_description
+from network.type_serialisers import register_describer, TypeDescriberAbstract
 ```
 
 Now create the method and register it
 ```python
-def vector_description(vector):
-    return hash((vector.x, vector.y, vector.z))
+class VectorDescriber(TypeDescriberAbstract):
+    def __init__(self, type_info):
+        pass
+
+    def __call__(self, vector):
+        return hash((vector.x, vector.y, vector.z))
 
 
-register_description(vector, vector_description)
+register_describer(Vector, VectorDescriber)
 ```
